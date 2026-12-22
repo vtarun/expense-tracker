@@ -41,7 +41,7 @@ To enable real processing:
 1. Copy `.env.example` to `.env` locally. Keep credentials off Git.
 2. Configure OpenAI credentials/model IDs and Firebase Admin credentials on the API host, then set `AI_ENABLED=true`.
 3. Configure a Firebase Android app for `com.vtarun.expensetracker`, register Play signing fingerprints, enable App Check/Play Integrity, and provide its local Android config through `GOOGLE_SERVICES_JSON` when building.
-4. Set `EXPO_PUBLIC_API_URL` to the deployed HTTPS API origin when building the APK. Only the public URL and Firebase client configuration belong in a phone build.
+4. Copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL` to the deployed HTTPS API origin there when building the APK. Set `GOOGLE_SERVICES_JSON` there or in the build environment too; the root `.env` belongs to the backend and Expo does not load it from the mobile directory. Only the public URL and Firebase client configuration belong in a phone build.
 5. Test an authorized development/debug token privately and a production token through Play internal testing. The server has no attestation bypass.
 
 API routes accept multipart `file` and `context` with an `X-Firebase-AppCheck` header: `/v1/parse/voice` and `/v1/parse/image`. The server validates metadata with ffprobe, limits requests/concurrency, calls OpenAI, and returns validated candidate items. It keeps no expense database and cleans request scratch files.

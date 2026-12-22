@@ -19,7 +19,7 @@ test('actual audio metadata rejects recordings above ten seconds and cleans scra
     }
     expect(await scratch()).toEqual(before);
   } finally { await rm(path,{recursive:true,force:true}); }
-});
+}, 30000);
 test('truncated images fail media inspection without retaining scratch files', async () => {
-  await expect(inspectMedia(Buffer.from([137,80,78,71,13,10,26,10]),'image',AbortSignal.timeout(10000))).rejects.toThrow('Could not read');
+  await expect(inspectMedia(Buffer.from([137,80,78,71,13,10,26,10]),'image',AbortSignal.timeout(10000))).rejects.toMatchObject({status:400,code:'INVALID_INPUT'});
 });

@@ -1,6 +1,7 @@
 import OpenAI, { toFile } from 'openai';
-import { responseSchema, type CaptureContext } from '@expense-tracker/contracts';
+import { type CaptureContext } from '@expense-tracker/contracts';
 import type { Provider } from './provider.js';
+import { normalizeExtraction } from './normalize.js';
 const nullableString = { type: ['string','null'] };
 const schema = { type:'object', additionalProperties:false, properties:{
   items:{type:'array',items:{type:'object',additionalProperties:false,properties:{name:nullableString,amountPaise:{type:['integer','null']},date:nullableString,categoryId:nullableString,needsInput:{type:'array',items:{type:'string',enum:['name','amountPaise','date','categoryId']}}},required:['name','amountPaise','date','categoryId','needsInput']}},
@@ -24,13 +25,7 @@ export function openAIProvider(): Provider {
       response_format:{type:'json_schema',json_schema:{name:'expense_candidates',strict:true,schema}},
     },{signal});
     const raw = JSON.parse(response.choices[0]?.message.content || '{}');
-    const parsed = responseSchema.parse({captureId:context.captureId,items:raw.items.map((x: object,i: number) => ({...x,itemKey:String(i+1)})),warnings:raw.warnings,hasMoreItems:raw.hasMoreItems});
-    const overflow = parsed.items.length > limit || parsed.hasMoreItems;
-    const items = parsed.items.slice(0,limit).map(x => {
-      if (x.categoryId && !context.categories.some(c => c.id === x.categoryId)) { x.categoryId = null; if (!x.needsInput.includes('categoryId')) x.needsInput.push('categoryId'); }
-      return x;
-    });
-    return { ...parsed,items,hasMoreItems:overflow,warnings:[...parsed.warnings,...(overflow?[kind==='voice'?'You can add only 5 items per voice command. Please record the remaining items again.':'Only the first 20 items are included. Scan the remaining items separately.']:[])] };
+    return normalizeExtraction(raw,context,kind);
   } };
 }
 function instructions(context: CaptureContext, limit: number, kind: string) {
