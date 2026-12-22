@@ -21,7 +21,7 @@ Tests include real media validation; install `ffmpeg`/`ffprobe` on the test mach
 
 ## Private APK builds
 
-From `apps/mobile`, generate Android sources with `npx expo prebuild --platform android`. With Java 21 and a compatible Android SDK configured, build an internal sideload APK:
+From `apps/mobile`, generate Android sources with `npx expo prebuild --platform android`. With a full JDK 21 (including javac) and a compatible Android SDK configured, build an internal sideload APK:
 
 ```sh
 cd apps/mobile/android
