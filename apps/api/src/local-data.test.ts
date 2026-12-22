@@ -1,9 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { beforeEach, afterEach, test, expect } from 'vitest';
-import { Repository, type Database } from '../../mobile/src/db/repository';
-import { parseMoney, decimal } from '../../mobile/src/domain/money';
-import { monthRange, shiftMonth } from '../../mobile/src/domain/dates';
+import { Repository, type Database } from '../../mobile/src/db/repository.js';
+import { parseMoney, decimal } from '../../mobile/src/domain/money.js';
+import { monthRange, shiftMonth } from '../../mobile/src/domain/dates.js';
 import { dateSchema, contextSchema, responseSchema } from '@expense-tracker/contracts';
 
 let sqlite: DatabaseSync, repo: Repository;
@@ -66,4 +66,18 @@ test('contracts reject incomplete fields disguised as complete and duplicate key
   const item = { itemKey:'1', name:'Lunch', amountPaise:null, date:'2026-12-01', categoryId:'default-dining-out', needsInput:[] };
   expect(responseSchema.safeParse({captureId:randomUUID(),items:[item],warnings:[],hasMoreItems:false}).success).toBe(false);
   expect(contextSchema.safeParse({captureId:randomUUID(),today:'2026-12-01',timezone:'bad',language:'en',currency:'INR',categories:[]}).success).toBe(false);
+});
+
+test('a 10-item image produces exactly 10 entries only after confirmation', async () => {
+  const items = Array.from({length:10},(_,i)=>({itemKey:String(i+1),name:`Item ${i+1}`,amountPaise:100+i,date:'2026-12-01',categoryId:'default-other',needsInput:[]}));
+  expect(await repo.list('2026-12')).toHaveLength(0);
+  await repo.saveCapture(randomUUID(),items,'IMAGE','ten-items');
+  expect(await repo.list('2026-12')).toHaveLength(10);
+  await expect(repo.saveCapture(randomUUID(),[...items,...items,...items].map((x,i)=>({...x,itemKey:String(i)})),'IMAGE','too-many')).rejects.toThrow();
+});
+test('voice cannot save more than five items and incomplete fields never reach totals', async () => {
+  const item = {itemKey:'1',name:'Lunch',amountPaise:100,date:'2026-12-01',categoryId:'default-other',needsInput:[]};
+  await expect(repo.saveCapture(randomUUID(),Array.from({length:6},(_,i)=>({...item,itemKey:String(i)})),'VOICE')).rejects.toThrow();
+  await expect(repo.saveCapture(randomUUID(),[{...item,amountPaise:null,needsInput:['amountPaise']}],'VOICE')).rejects.toThrow();
+  expect(await repo.list('2026-12')).toHaveLength(0);
 });

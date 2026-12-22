@@ -8,6 +8,23 @@
     "android": {
       "package": "com.vtarun.expensetracker",
       "allowBackup": false
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record a voice expense command."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Select an expense image to scan.",
+          "cameraPermission": "Photograph a receipt or expense list."
+        }
+      ]
+    ]
   }
 }
