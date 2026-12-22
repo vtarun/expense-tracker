@@ -3,7 +3,9 @@ import { digest, CryptoDigestAlgorithm, randomUUID } from 'expo-crypto';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 const folder = () => { const dir = new Directory(Paths.cache,'expense-captures'); dir.create({idempotent:true,intermediates:true}); return dir; };
 export async function fingerprint(uri: string) {
-  const bytes = await new File(uri).bytes(); const hash = await digest(CryptoDigestAlgorithm.SHA256,bytes);
+  const original = new File(uri);
+  if (original.size > 26214400) throw new Error('Choose an image smaller than 25 MB before scanning.');
+  const bytes = await original.bytes(); const hash = await digest(CryptoDigestAlgorithm.SHA256,bytes);
   return Array.from(new Uint8Array(hash)).map(v=>v.toString(16).padStart(2,'0')).join('');
 }
 export function ownCopy(uri: string, extension: string) {

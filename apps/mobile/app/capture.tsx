@@ -3,7 +3,7 @@ import { Alert, AppState, ScrollView, Text, View } from 'react-native';
 import { useAudioRecorder, useAudioRecorderState, RecordingPresets, AudioModule, setAudioModeAsync } from 'expo-audio';
 import * as ImagePicker from 'expo-image-picker';
 import { randomUUID } from 'expo-crypto';
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { Button, styles } from '../src/features/ui';
 import { useStore } from '../src/platform/store';
@@ -16,6 +16,7 @@ export default function Capture() {
   const pendingRef = useRef<Pending | null>(null), controller = useRef<AbortController | null>(null), lock = useRef(false), recordingId = useRef(''), discarded = useRef(false), live = useRef(true);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY, status => {
     if (status.isFinished && status.url && recordingId.current && !discarded.current && live.current) finishRecording(status.url);
+    if (status.isFinished && status.url && discarded.current && status.url.startsWith(Paths.cache.uri)) { const file=new File(status.url); if(file.exists) file.delete(); }
     if (status.hasError && live.current) setError('Recording was interrupted. Please record again.');
   });
   const recording = useAudioRecorderState(recorder, 100);
@@ -24,7 +25,7 @@ export default function Capture() {
     const id = recordingId.current; if (!id) return; recordingId.current='';
     try { const copy = ownCopy(uri,'m4a'); const original = new File(uri); if (original.exists) original.delete(); setMedia({uri:copy,captureId:id,kind:'voice'}); } catch { setError('Could not keep the recording. Please record again.'); }
   }
-  useEffect(() => { sweepCaptures(); return () => { live.current=false; controller.current?.abort(); deleteCapture(pendingRef.current?.uri); }; }, []);
+  useEffect(() => { live.current=true; sweepCaptures(); return () => { live.current=false; controller.current?.abort(); deleteCapture(pendingRef.current?.uri); const uri=recorder.uri; if (uri?.startsWith(Paths.cache.uri)) { const file=new File(uri); if(file.exists) file.delete(); } }; }, [recorder]);
   useEffect(() => {
     const listener = AppState.addEventListener('change', state => {
       if (state !== 'active' && recorder.isRecording) { discarded.current=true; recordingId.current=''; recorder.stop().catch(() => {}); setError('Recording stopped because the app left the foreground. Please record again.'); }

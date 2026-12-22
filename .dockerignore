@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/android
+**/.expo
+.env
+.env.*
+*.apk
+*.aab
