@@ -24,7 +24,8 @@
           "photosPermission": "Select an expense image to scan.",
           "cameraPermission": "Photograph a receipt or expense list."
         }
-      ]
+      ],
+      "./plugins/with-local-data"
     ]
   }
 }
