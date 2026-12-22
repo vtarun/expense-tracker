@@ -1,6 +1,9 @@
-const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
-const fs = require('node:fs/promises');
-const path = require('node:path');
+const {
+  withAndroidManifest,
+  withDangerousMod,
+} = require("expo/config-plugins");
+const fs = require("node:fs/promises");
+const path = require("node:path");
 const xml = `<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
   <cloud-backup>
@@ -15,18 +18,27 @@ const xml = `<?xml version="1.0" encoding="utf-8"?>
   </device-transfer>
 </data-extraction-rules>
 `;
-module.exports = config => {
-  config = withAndroidManifest(config, value => {
+module.exports = (config) => {
+  config = withAndroidManifest(config, (value) => {
     const app = value.modResults.manifest.application[0].$;
-    app['android:allowBackup'] = 'false';
-    app['android:fullBackupContent'] = 'false';
-    app['android:dataExtractionRules'] = '@xml/expense_data_extraction_rules';
+    app["android:allowBackup"] = "false";
+    app["android:fullBackupContent"] = "false";
+    app["android:dataExtractionRules"] = "@xml/expense_data_extraction_rules";
     return value;
   });
-  return withDangerousMod(config, ['android', async value => {
-    const folder = path.join(value.modRequest.platformProjectRoot, 'app/src/main/res/xml');
-    await fs.mkdir(folder, { recursive: true });
-    await fs.writeFile(path.join(folder, 'expense_data_extraction_rules.xml'), xml);
-    return value;
-  }]);
+  return withDangerousMod(config, [
+    "android",
+    async (value) => {
+      const folder = path.join(
+        value.modRequest.platformProjectRoot,
+        "app/src/main/res/xml",
+      );
+      await fs.mkdir(folder, { recursive: true });
+      await fs.writeFile(
+        path.join(folder, "expense_data_extraction_rules.xml"),
+        xml,
+      );
+      return value;
+    },
+  ]);
 };

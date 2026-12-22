@@ -8,6 +8,7 @@ This report distinguishes source implementation from device or live-service acce
 - Exact paise conversion, date validation and month/year boundaries.
 - SQLite migrations, seeded/custom categories, expense CRUD and monthly sums against real Node SQLite using the same SQL as the Android repository.
 - Atomic image import, capture-key duplicate protection, rollback and intentional rescans.
+- Foreign-key enforcement configured before BEGIN on each new transaction connection, with a regression test for initially disabled enforcement.
 - Monthly budget validation, inheritance, historical plan preservation and no balance carryover.
 - Voice first-five position retention and image twenty-item overflow normalization.
 - CSV quoting, exact decimal currency and spreadsheet-formula neutralization.
@@ -15,7 +16,7 @@ This report distinguishes source implementation from device or live-service acce
 - Real ffprobe validation of audio duration and invalid images, including temporary file cleanup.
 - Android JavaScript/Hermes export and API health endpoint with processing disabled.
 
-The suite has 26 tests at this stage. Refer to the final execution report for the final count and native build outcome.
+The suite has 27 tests at this stage. Refer to the final execution report for the final count and native build outcome.
 
 ## Backlog mapping
 
@@ -68,7 +69,7 @@ The suite has 26 tests at this stage. Refer to the final execution report for th
 | 45 | Total/category budget editor with live unallocated preview implemented; phone verification pending |
 | 46 | Planned/spent/remaining, unbudgeted category and overrun views implemented; phone verification pending |
 | 47 | CSV generation/share implemented; generation safety tested; Android sharing check pending |
-| 48 | Processing/local-loss disclosures and Android backup exclusion configured; generated manifest check pending |
+| 48 | Processing/local-loss disclosures and Android backup exclusion configured; generated manifest backup/transfer exclusions verified; device check pending |
 | 49 | Repository persistence/transactions tested; full airplane-mode/restart phone checklist pending |
 | 50 | Deterministic extraction tests pass; live accuracy thresholds/evaluation pending |
 | 51 | Request IDs, safe error codes, runtime kill switch and bounded requests implemented; host metrics/billing alerts pending |
