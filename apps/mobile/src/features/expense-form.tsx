@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View, ScrollView } from 'react-native';
-import type { Category, ExpenseInput } from '@expense-tracker/contracts';
+import { expenseSchema, type Category, type ExpenseInput } from '@expense-tracker/contracts';
 import { decimal, parseMoney } from '../domain/money';
 import { today } from '../domain/dates';
 import { Button, Field, styles } from './ui';
@@ -8,7 +8,12 @@ export function ExpenseForm({ initial, categories, addCategory, save, busy }: { 
   const [name, setName] = useState(initial?.name ?? ''), [amount, setAmount] = useState(initial?.amountPaise != null ? decimal(initial.amountPaise) : '');
   const [date, setDate] = useState(initial?.date ?? today()), [categoryId, setCategory] = useState(initial?.categoryId ?? 'default-other');
   const [custom, setCustom] = useState(''), [error, setError] = useState(''), [adding, setAdding] = useState(false);
-  const submit = async () => { setError(''); try { await save({ name, amountPaise: parseMoney(amount), date, categoryId }); } catch (e) { setError(e instanceof Error ? e.message : 'Could not save expense.'); } };
+  const submit = async () => { setError(''); try {
+    const input = { name, amountPaise: parseMoney(amount), date, categoryId };
+    const parsed = expenseSchema.safeParse(input);
+    if (!parsed.success) { const field = parsed.error.issues[0]?.path[0]; throw new Error(field === 'date' ? 'Enter a real date as YYYY-MM-DD.' : field === 'name' ? 'Enter an expense name (up to 120 characters).' : 'Check the amount and category before saving.'); }
+    await save(parsed.data);
+  } catch (e) { setError(e instanceof Error ? e.message : 'Could not save expense.'); } };
   return <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
     <Field label="Expense name" value={name} onChangeText={setName} maxLength={120} />
     <Field label="Amount (₹)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />

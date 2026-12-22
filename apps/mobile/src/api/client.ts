@@ -24,7 +24,9 @@ export async function parseCapture(kind: 'voice' | 'image', uri: string, capture
   const response = await fetch(`${base.replace(/\/$/,'')}/v1/parse/${kind}`,{method:'POST',body:form,headers:{'X-Firebase-AppCheck':token},signal});
   const raw = await response.json();
   if (!response.ok) throw new Error(typeof raw.message === 'string' ? raw.message : 'Processing failed. Retry when ready.');
-  const result = responseSchema.parse(raw);
+  const parsed = responseSchema.safeParse(raw);
+  if (!parsed.success) throw new Error('The processing response was incomplete or invalid. Please retry.');
+  const result = parsed.data;
   if (result.captureId !== captureId || result.items.length > (kind==='voice'?5:20)) throw new Error('The processing response was invalid. Please retry.');
   for (const item of result.items) if (item.categoryId && !categories.some(c => c.id===item.categoryId)) throw new Error('The suggested category is no longer available. Please retry.');
   return result;
