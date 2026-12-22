@@ -357,9 +357,9 @@ export default function Capture() {
         onPress={() => router.push("/expense")}
       />
       <Text style={styles.label}>
-        Temporary capture copies expire within one hour. Gallery originals
-        remain unchanged. Avoid including information unrelated to your
-        expenses.
+        Temporary capture copies are removed after use or on cleanup after one
+        hour. Gallery originals remain unchanged. Avoid including information
+        unrelated to your expenses.
       </Text>
     </ScrollView>
   );

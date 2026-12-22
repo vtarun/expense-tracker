@@ -10,6 +10,7 @@ import { openLocalDatabase } from "../db/native";
 import { randomUUID } from "expo-crypto";
 import { Repository } from "../db/repository";
 import { monthKey } from "../domain/dates";
+import { sweepCaptures } from "./media";
 import type { ParseResult } from "@expense-tracker/contracts";
 export type Draft = {
   result: ParseResult;
@@ -30,6 +31,24 @@ export function Store({ children }: { children: React.ReactNode }) {
   const [revision, setRevision] = useState(0),
     [draft, setDraft] = useState<Draft | null>(null);
   const refresh = useCallback(() => setRevision((v) => v + 1), []);
+  useEffect(() => {
+    const cleanup = () => {
+      try {
+        sweepCaptures();
+      } catch {
+        /* Storage may be temporarily unavailable; retry on resume. */
+      }
+    };
+    cleanup();
+    const timer = setInterval(cleanup, 60000);
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") cleanup();
+    });
+    return () => {
+      clearInterval(timer);
+      listener.remove();
+    };
+  }, []);
   useEffect(() => {
     let live = true;
     (async () => {

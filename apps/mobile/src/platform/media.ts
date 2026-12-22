@@ -27,12 +27,29 @@ export function deleteCapture(uri?: string) {
   if (file.exists) file.delete();
 }
 export function sweepCaptures() {
-  for (const entry of folder().list())
-    if (
-      entry instanceof File &&
-      Date.now() - (entry.modificationTime ?? 0) > 3600000
-    )
-      entry.delete();
+  // These directories hold only this app's capture/cache copies, never gallery originals.
+  for (const name of [
+    "expense-captures",
+    "Audio",
+    "ImagePicker",
+    "ImageManipulator",
+  ]) {
+    const directory = new Directory(Paths.cache, name);
+    if (!directory.exists) continue;
+    for (const entry of directory.list()) {
+      if (
+        entry instanceof File &&
+        entry.modificationTime != null &&
+        Date.now() - entry.modificationTime > 3600000
+      ) {
+        try {
+          entry.delete();
+        } catch {
+          /* Retry at the next launch/resume or maintenance pass. */
+        }
+      }
+    }
+  }
 }
 export async function prepareImage(uri: string, width: number, height: number) {
   const resize =
