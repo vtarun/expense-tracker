@@ -1,0 +1,7 @@
+{
+  "expo": {
+    "name": "Expense Tracker",
+    "slug": "expense-tracker",
+    "platforms": ["android", "web"]
+  }
+}

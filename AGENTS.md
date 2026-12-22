@@ -17,14 +17,11 @@ Use `_docs/tasks.md` as the backlog reference.
 
 # Commands
 
-The application has not been scaffolded yet.
-During setup, define and document commands for:
-- Installing dependencies
-- Starting the mobile app and API
-- Running tests
-- Type checking and linting
-
-Do not assume commands exist; check package.json.
+From the repository root, use Node.js 24 LTS and npm 11.
+- Install locked dependencies with `npm ci`.
+- Start Expo with `npm run mobile` and Express with `npm run api`.
+- Run `npm test`, `npm run typecheck` and `npm run lint`.
+- Check package.json before assuming additional commands exist.
 
 # Rules
 
